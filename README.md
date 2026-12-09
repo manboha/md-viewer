@@ -33,7 +33,7 @@ Press F1 or the `?` button at the bottom right to see the shortcuts and the vers
 
 ### Install
 
-1. Download `Markdown Viewer_<version>_x64-setup.exe` from [Releases](../../releases) and run it. It installs for your account only, without administrator rights.
+1. Download `Markdown.Viewer_<version>_x64-setup.exe` from [Releases](../../releases) and run it. It installs for your account only, without administrator rights.
 2. Right-click a `.md` file, choose **Open with → Choose another app**, pick Markdown Viewer and press **Always**. From then on, double-clicking opens it.
 
 Notes
@@ -93,7 +93,7 @@ MIT License ([LICENSE](LICENSE)). Licenses of the bundled KaTeX, Mermaid and hig
 
 ### 설치
 
-1. [Releases](../../releases)에서 `Markdown Viewer_<버전>_x64-setup.exe`를 내려받아 실행합니다. 관리자 권한 없이 내 계정에만 설치됩니다.
+1. [Releases](../../releases)에서 `Markdown.Viewer_<버전>_x64-setup.exe`를 내려받아 실행합니다. 관리자 권한 없이 내 계정에만 설치됩니다.
 2. `.md` 파일을 오른쪽 클릭하고 **연결 프로그램 → 다른 앱 선택**에서 Markdown Viewer를 고른 뒤 **항상**을 누르면, 그다음부터는 더블클릭으로 열립니다.
 
 참고
