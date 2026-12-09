@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Markdown Viewer</title>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="vendor/hljs-theme.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 화면 문구는 키(data-t·data-t-title·data-t-aria)로 달고 i18n.js가 채운다(D55) -->
+  <!-- 제목 표시줄 겸용 한 줄: 사이드바 단추 · 탭 · (끌기 영역) · 찾기 · Aa · 메모장 · 창 단추. 빈 곳을 끌면 창이 움직이고 더블클릭하면 최대화/복원 -->
+  <header class="tabbar" id="titlebar">
+    <button id="btn-side" class="tool" type="button" data-t-aria="sideToggle" data-t-title="sideTip">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="1.5" y="2.5" width="15" height="13" rx="2"/><path d="M6.5 2.5v13"/></svg>
+    </button>
+    <div class="tabs" id="tabs"></div>
+    <button id="new-tab" class="newtab" type="button" data-t-title="openFile" data-t-aria="openFile">
+      <svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M7 1v12M1 7h12"/></svg>
+    </button>
+    <div class="grow"></div>
+    <span id="status" class="status" role="status"></span>
+    <button id="btn-lines" class="tool" type="button" data-t-aria="lines" aria-pressed="false" data-t-title="lines">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6.5 1.5v15M9 4.5h7.5M9 9h7.5M9 13.5h5"/><g fill="currentColor" stroke="none" font-size="6.2" font-weight="600" font-family="Segoe UI, sans-serif" text-anchor="middle"><text x="2.9" y="6.6">1</text><text x="2.9" y="11.1">2</text><text x="2.9" y="15.6">3</text></g></svg>
+    </button>
+    <button id="btn-find" class="tool" type="button" data-t-aria="find" data-t-title="find">
+      <svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="7" cy="7" r="5"/><path d="M11 11l4.5 4.5"/></svg>
+    </button>
+    <button id="btn-font" class="tool aa" type="button" data-t-aria="fontTip" data-t-title="fontTip">Aa</button>
+    <span class="sep"></span>
+    <button id="btn-notepad" class="accent-btn" type="button" data-t-title="notepadTip">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg><span data-t="notepad"></span>
+    </button>
+    <button id="btn-toc" class="tool" type="button" data-t-aria="tocTip" data-t-title="tocTip">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><rect x="1.5" y="2.5" width="15" height="13" rx="2"/><path d="M11.5 2.5v13"/></svg>
+    </button>
+    <div class="winctl">
+      <button id="win-min" type="button" data-t-aria="minimize"><svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" aria-hidden="true"><path d="M0 5h10"/></svg></button>
+      <button id="win-max" type="button" data-t-aria="maximize"><svg class="ico-max" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" aria-hidden="true"><rect x="0.5" y="0.5" width="9" height="9" rx="1"/></svg><svg class="ico-restore" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" aria-hidden="true"><path d="M2.5 2.5v-1a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-1"/><rect x="0.5" y="2.5" width="7" height="7" rx="1"/></svg></button>
+      <button id="win-close" type="button" class="close" data-t-aria="close"><svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10"/></svg></button>
+    </div>
+  </header>
+  <div class="body">
+    <aside id="sidebar" class="sidebar" hidden>
+      <div class="side-head">
+        <button id="side-up" class="tool up" type="button" data-t-aria="parentFolder" data-t-title="parentFolder" disabled>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M7 12V2M2.5 6.5L7 2l4.5 4.5"/></svg>
+        </button>
+        <span id="side-folder" class="side-folder"></span>
+      </div>
+      <nav id="side-files" class="side-list" data-t-aria="files"></nav>
+    </aside>
+
+    <div class="content">
+      <div id="findbar" class="findbar" hidden>
+        <label for="find-input" class="sr" data-t="findLabel"></label>
+        <input id="find-input" type="text" autocomplete="off" spellcheck="false">
+        <span id="find-count" class="find-count"></span>
+        <button id="find-prev" type="button" data-t-aria="findPrev"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 8l4-4 4 4"/></svg></button>
+        <button id="find-next" type="button" data-t-aria="findNext"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></button>
+        <button id="find-close" type="button" data-t-aria="findClose"><svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 1l8 8M9 1l-8 8"/></svg></button>
+      </div>
+      <main class="page" id="page" tabindex="-1">
+        <article id="doc"></article>
+      </main>
+      <footer id="statusbar" class="statusbar">
+        <span id="sb-info"></span>
+        <span class="grow"></span>
+        <button id="sb-zoom" type="button" data-t-title="zoomTip">100%</button>
+        <button id="sb-help" type="button" data-t-aria="helpTip" data-t-title="helpTip">?</button>
+      </footer>
+    </div>
+    <aside id="tocpanel" class="sidebar tocpanel" hidden>
+      <div class="side-title" data-t="toc"></div>
+      <nav id="side-toc" class="side-list" data-t-aria="toc"></nav>
+    </aside>
+  </div>
+
+  <div id="fontpop" class="fontpop" hidden>
+    <label><span data-t="fpFont"></span> <select id="fp-font"></select></label>
+    <div class="fp-row"><span data-t="fpSize"></span><button type="button" id="fp-size-dn" data-t-aria="fpSmaller">−</button><output id="fp-size"></output><button type="button" id="fp-size-up" data-t-aria="fpLarger">+</button></div>
+    <label><span data-t="fpWidth"></span> <output id="fp-width-v"></output><input type="range" id="fp-width" min="480" max="1200" step="20"></label>
+    <label><span data-t="fpLine"></span> <output id="fp-line-v"></output><input type="range" id="fp-line" min="1.3" max="2.2" step="0.1"></label>
+    <button type="button" id="fp-reset" class="fp-reset" data-t="fpReset"></button>
+  </div>
+  <!-- 도움말(D54): 버전·단축키·설정 파일 위치. 단축키는 app.js·find.js의 처리기와 맞춘다 -->
+  <div id="helppop" class="fontpop helppop" role="dialog" aria-labelledby="hp-ver" hidden>
+    <div id="hp-ver" class="hp-ver">Markdown Viewer</div>
+    <table class="hp-keys">
+      <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td data-t="hkOpen"></td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>W</kbd></td><td data-t="hkClose"></td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Tab</kbd></td><td data-t="hkTab"></td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>E</kbd></td><td data-t="hkNotepad"></td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>F</kbd></td><td data-t="hkFind"></td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td data-t="hkSide"></td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>B</kbd></td><td data-t="hkToc"></td></tr>
+      <tr><td><kbd>Ctrl</kbd>+<kbd>+</kbd> <kbd>−</kbd> <kbd>0</kbd></td><td data-t="hkZoom"></td></tr>
+      <tr><td><kbd>F1</kbd></td><td data-t="hkHelp"></td></tr>
+      <tr><td><kbd>Esc</kbd></td><td data-t="hkEsc"></td></tr>
+      <tr><td data-t="hkDbl"></td><td data-t="hkDblWhat"></td></tr>
+    </table>
+    <div class="hp-set"><span data-t="settingsFile"></span><span id="hp-settings">%APPDATA%\md-viewer\settings.json</span></div>
+  </div>
+  <div id="ctx" class="ctx" hidden><button id="ctx-notepad" type="button"><span data-t="notepad"></span><span>Ctrl+E</span></button></div>
+
+  <script src="i18n.js"></script>
+  <script src="render-visible.js"></script>
+  <script src="source-view.js"></script>
+  <script src="find.js"></script>
+  <script src="sidebar.js"></script>
+  <script src="settings-ui.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

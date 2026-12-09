@@ -1,0 +1,13 @@
+# 소스와 문서는 LF로 둔다(지금 파일이 모두 LF).
+* text=auto eol=lf
+
+# 시험 문서는 바이트 그대로: BOM, CP949, NUL이 시험 대상이라 줄바꿈 변환을 하면 안 된다.
+/fixtures/** -text
+
+# 앱에 넣은 라이브러리도 바이트 그대로: src/vendor/README.md의 SHA-256과 맞아야 한다.
+/src/vendor/** -text
+/src/vendor/README.md text eol=lf
+
+*.png binary
+*.ico binary
+*.woff2 binary

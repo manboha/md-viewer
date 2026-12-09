@@ -1,0 +1,32 @@
+[package]
+name = "md-viewer"
+version = "0.11.0" # 앱 버전은 여기 한 곳(tauri.conf.json에는 두지 않음). 올리는 규칙은 CLAUDE.md
+edition = "2021"
+
+[lib]
+name = "md_viewer_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+window-vibrancy = "0.6"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+comrak = { version = "0.40", default-features = false }
+ammonia = "4"
+encoding_rs = "0.8"
+notify = "8"
+tauri-plugin-single-instance = "2"
+tauri-plugin-dialog = "2"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+

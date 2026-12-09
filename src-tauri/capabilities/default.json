@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "화면에 허용하는 최소 권한. 파일 시스템·셸 권한 없음.",
+  "windows": ["main"],
+  "permissions": ["core:event:default"]
+}
