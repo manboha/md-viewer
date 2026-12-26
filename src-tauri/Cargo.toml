@@ -1,6 +1,6 @@
 [package]
 name = "md-viewer"
-version = "0.11.0" # 앱 버전은 여기 한 곳(tauri.conf.json에는 두지 않음). 올리는 규칙은 CLAUDE.md
+version = "0.11.1" # 앱 버전은 여기 한 곳(tauri.conf.json에는 두지 않음). 올리는 규칙은 CLAUDE.md
 edition = "2021"
 
 [lib]

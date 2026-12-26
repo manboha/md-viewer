@@ -581,13 +581,21 @@ fn external_url_ok(url: &str) -> bool {
         && !url.chars().any(|c| c.is_control() || c.is_whitespace() || "\"<>^|`,\\".contains(c))
 }
 
+/// explorer.exe에 넘길 인자. 따옴표가 없으면 explorer가 `=`를 구분자로 읽어 주소 대신 "문서" 폴더를 연다.
+/// 주소 안의 `"`는 `external_url_ok`가 이미 막는다.
+fn explorer_arg(url: &str) -> String {
+    format!("\"{url}\"")
+}
+
 #[tauri::command]
 fn open_external(url: String) -> Result<(), String> {
+    use std::os::windows::process::CommandExt;
     if !external_url_ok(&url) {
         return Err(i18n::t(i18n::Msg::BadUrl).to_string());
     }
     std::process::Command::new("explorer.exe")
-        .arg(&url)
+        // `arg`는 공백이 있을 때만 따옴표를 붙이고 직접 넣은 따옴표는 이스케이프하므로 `raw_arg`를 쓴다.
+        .raw_arg(explorer_arg(&url))
         .spawn()
         .map(|_| ())
         .map_err(i18n::browser_failed)
@@ -871,6 +879,13 @@ mod tests {
         ] {
             assert!(!external_url_ok(bad), "{bad}");
         }
+    }
+
+    #[test]
+    fn external_url_is_quoted_for_explorer() {
+        let url = "https://example.com/watch?v=1&t=2#c";
+        assert!(external_url_ok(url));
+        assert_eq!(explorer_arg(url), "\"https://example.com/watch?v=1&t=2#c\"");
     }
 
     #[test]
